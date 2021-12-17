@@ -49,22 +49,12 @@ pub struct Account {
 
 impl Account {
     pub fn from_profile(profile: DbActorProfile, instance_url: &str) -> Self {
-        let avatar_url = profile
-            .avatar_file_name
-            .as_ref()
+        let avatar_url = profile.avatar_file_name.as_ref()
             .map(|name| get_file_url(instance_url, name));
-        let header_url = profile
-            .banner_file_name
-            .as_ref()
+        let header_url = profile.banner_file_name.as_ref()
             .map(|name| get_file_url(instance_url, name));
-        let fields = profile
-            .extra_fields
-            .unpack()
-            .into_iter()
-            .map(|field| AccountField {
-                name: field.name,
-                value: field.value,
-            })
+        let fields = profile.extra_fields.unpack().into_iter()
+            .map(|field| AccountField {name: field.name, value: field.value,})
             .collect();
 
         Self {
@@ -130,12 +120,8 @@ impl Account {
     }
 
     pub fn from_user(user: User, instance_url: &str) -> Self {
-        let fields_sources = user
-            .profile
-            .extra_fields
-            .clone()
-            .unpack()
-            .into_iter()
+        let fields_sources = user.profile.extra_fields.clone()
+            .unpack().into_iter()
             .map(|field| AccountField {
                 name: field.name,
                 value: field.value_source.unwrap_or(field.value),
@@ -195,7 +181,9 @@ fn process_b64_image_field_value(
                 None
             } else {
                 // Decode and save file
-                let (file_name, _) = save_validated_b64_file(&b64_data, output_dir, "image/")?;
+                let (file_name, _) = save_validated_b64_file(
+                    &b64_data, output_dir, "image/"
+                )?;
                 Some(file_name)
             }
         }
@@ -212,8 +200,12 @@ impl AccountUpdateData {
         current_banner: &Option<String>,
         media_dir: &Path,
     ) -> Result<ProfileUpdateData, FileError> {
-        let avatar = process_b64_image_field_value(self.avatar, current_avatar.clone(), media_dir)?;
-        let banner = process_b64_image_field_value(self.header, current_banner.clone(), media_dir)?;
+        let avatar = process_b64_image_field_value(
+            self.avatar, current_avatar.clone(), media_dir
+        )?;
+        let banner = process_b64_image_field_value(
+            self.header, current_banner.clone(), media_dir
+        )?;
         let extra_fields = self.fields_attributes.unwrap_or(vec![]);
         let profile_data = ProfileUpdateData {
             display_name: self.display_name,
