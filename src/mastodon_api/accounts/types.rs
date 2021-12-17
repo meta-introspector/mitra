@@ -1,16 +1,15 @@
 use std::path::Path;
 
+use actix_web::web;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use sodiumoxide::crypto::sign;
 use uuid::Uuid;
 
-use crate::models::profiles::types::{
-    DbActorProfile,
-    ExtraField,
-    ProfileUpdateData,
-};
+use crate::config::Config;
+use crate::models::profiles::types::{DbActorProfile, ExtraField, ProfileUpdateData};
 use crate::models::users::types::{User, UserCreateData};
-use crate::utils::files::{FileError, save_validated_b64_file, get_file_url};
+use crate::utils::files::{get_file_url, save_validated_b64_file, FileError};
 
 #[derive(Serialize)]
 pub struct AccountField {
@@ -44,17 +43,30 @@ pub struct Account {
     pub source: Option<Source>,
 
     pub wallet_address: Option<String>,
+
+    pub dao_ticket: String,
 }
 
 impl Account {
     pub fn from_profile(profile: DbActorProfile, instance_url: &str) -> Self {
-        let avatar_url = profile.avatar_file_name.as_ref()
+        let avatar_url = profile
+            .avatar_file_name
+            .as_ref()
             .map(|name| get_file_url(instance_url, name));
-        let header_url = profile.banner_file_name.as_ref()
+        let header_url = profile
+            .banner_file_name
+            .as_ref()
             .map(|name| get_file_url(instance_url, name));
-        let fields = profile.extra_fields.unpack().into_iter()
-            .map(|field| AccountField { name: field.name, value: field.value })
+        let fields = profile
+            .extra_fields
+            .unpack()
+            .into_iter()
+            .map(|field| AccountField {
+                name: field.name,
+                value: field.value,
+            })
             .collect();
+
         Self {
             id: profile.id,
             username: profile.username,
@@ -70,12 +82,60 @@ impl Account {
             statuses_count: profile.post_count,
             source: None,
             wallet_address: None,
+            dao_ticket: 'x'.to_string(),
+        }
+    }
+
+    pub fn from_profile_near(profile: DbActorProfile, config: web::Data<Config>) -> Self {
+        let avatar_url = profile
+            .avatar_file_name
+            .as_ref()
+            .map(|name| get_file_url(&config.instance_url(), name));
+        let header_url = profile
+            .banner_file_name
+            .as_ref()
+            .map(|name| get_file_url(&config.instance_url(), name));
+        let fields = profile
+            .extra_fields
+            .unpack()
+            .into_iter()
+            .map(|field| AccountField {
+                name: field.name,
+                value: field.value,
+            })
+            .collect();
+
+        let domain = &config.instance_uri;
+        let ticket = domain.to_owned() + " " + "vasya";
+        let signed_data = sign::sign(&ticket.as_bytes(), &config.instance_rsa_key_near);
+        let ticked_signed = serde_json::to_string(&signed_data).unwrap();
+
+        Self {
+            id: profile.id,
+            username: profile.username,
+            acct: profile.acct,
+            display_name: profile.display_name,
+            created_at: profile.created_at,
+            note: profile.bio,
+            avatar: avatar_url,
+            header: header_url,
+            fields,
+            followers_count: profile.follower_count,
+            following_count: profile.following_count,
+            statuses_count: profile.post_count,
+            source: None,
+            wallet_address: None,
+            dao_ticket: ticked_signed,
         }
     }
 
     pub fn from_user(user: User, instance_url: &str) -> Self {
-        let fields_sources = user.profile.extra_fields.clone()
-            .unpack().into_iter()
+        let fields_sources = user
+            .profile
+            .extra_fields
+            .clone()
+            .unpack()
+            .into_iter()
             .map(|field| AccountField {
                 name: field.name,
                 value: field.value_source.unwrap_or(field.value),
@@ -135,12 +195,10 @@ fn process_b64_image_field_value(
                 None
             } else {
                 // Decode and save file
-                let (file_name, _) = save_validated_b64_file(
-                    &b64_data, output_dir, "image/",
-                )?;
+                let (file_name, _) = save_validated_b64_file(&b64_data, output_dir, "image/")?;
                 Some(file_name)
             }
-        },
+        }
         // Keep current value
         None => db_value,
     };
@@ -154,12 +212,8 @@ impl AccountUpdateData {
         current_banner: &Option<String>,
         media_dir: &Path,
     ) -> Result<ProfileUpdateData, FileError> {
-        let avatar = process_b64_image_field_value(
-            self.avatar, current_avatar.clone(), media_dir,
-        )?;
-        let banner = process_b64_image_field_value(
-            self.header, current_banner.clone(), media_dir,
-        )?;
+        let avatar = process_b64_image_field_value(self.avatar, current_avatar.clone(), media_dir)?;
+        let banner = process_b64_image_field_value(self.header, current_banner.clone(), media_dir)?;
         let extra_fields = self.fields_attributes.unwrap_or(vec![]);
         let profile_data = ProfileUpdateData {
             display_name: self.display_name,
@@ -221,13 +275,7 @@ mod tests {
         };
         let account = Account::from_user(user, INSTANCE_URL);
 
-        assert_eq!(
-            account.source.unwrap().note.unwrap(),
-            bio_source,
-        );
-        assert_eq!(
-            account.wallet_address.unwrap(),
-            wallet_address,
-        );
+        assert_eq!(account.source.unwrap().note.unwrap(), bio_source,);
+        assert_eq!(account.wallet_address.unwrap(), wallet_address,);
     }
 }

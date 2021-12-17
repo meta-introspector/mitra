@@ -1,5 +1,7 @@
 use clap::Clap;
 use uuid::Uuid;
+use sodiumoxide::crypto::sign;
+use serde_json;
 
 use mitra::config;
 use mitra::database::{create_pool, get_database_client};
@@ -30,6 +32,24 @@ enum SubCommand {
     ListInviteCodes(ListInviteCodes),
     DeleteProfile(DeleteProfile),
     DeletePost(DeletePost),
+
+    GenerateNearKeyPair(GenerateNearKeyPair),
+}
+
+/// Generate KeyPair to authenticate on near DAO
+#[derive(Clap)]
+struct GenerateNearKeyPair;
+
+impl GenerateNearKeyPair {
+    fn execute(&self) -> () {
+        let (pk, sk) = sign::gen_keypair();
+        println!("Private key to add to mitra config:");
+        let sk_str = serde_json::to_string(&sk).unwrap();
+        println!("{}", sk_str);
+        println!("Public key to add to DAO smartcontract:");
+        let pk_str = serde_json::to_string(&pk).unwrap();
+        println!("{}", pk_str);
+    }
 }
 
 /// Generate RSA private key
@@ -76,6 +96,7 @@ async fn main() {
 
     match opts.subcmd {
         SubCommand::GenerateRsaKey(cmd) => cmd.execute(),
+        SubCommand::GenerateNearKeyPair(cmd) => cmd.execute(),
         SubCommand::GenerateEthereumAddress(_) => {
             let (private_key, address) = generate_ethereum_address();
             println!(
