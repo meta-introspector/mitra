@@ -108,7 +108,7 @@ async fn get_account(
 ) -> Result<HttpResponse, HttpError> {
     let db_client = &**get_database_client(&db_pool).await?;
     let profile = get_profile_by_id(db_client, &account_id).await?;
-    let account = Account::from_profile_near(profile, config);
+    let account = Account::from_profile(profile, &config.instance_url());
     Ok(HttpResponse::Ok().json(account))
 }
 

@@ -54,7 +54,7 @@ rsa = "0.5.0"
 # Used for hashing passwords
 rust-argon2 = "0.8.3"
 # Used for working with ethereum keys
-secp256k1 = { version = "0.20.3", features = ["rand", "rand-std"] }
+secp256k1 = { version = "0.20.3", features = ["rand", "rand-std", "bitcoin_hashes"] }
 # Used for serialization/deserialization
 # https://github.com/rust-db/refinery/issues/160
 serde = { version = "=1.0.117", features = ["derive"] }

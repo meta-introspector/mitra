@@ -5,7 +5,6 @@ use log::{Level as LogLevel};
 use rsa::RsaPrivateKey;
 use serde::{de, Deserialize, Deserializer};
 use url::Url;
-use sodiumoxide::crypto::sign::ed25519::SecretKey;
 
 use crate::activitypub::views::get_instance_actor_url;
 use crate::errors::ConversionError;
@@ -97,12 +96,13 @@ pub struct Config {
     pub instance_short_description: String,
     pub instance_description: String,
     instance_rsa_key: String,
-    pub instance_rsa_key_near: SecretKey,
 
     #[serde(default)]
     pub registrations_open: bool, // default is false
 
     pub login_message: String,
+
+    pub blockchain_signing_key: Option<String>,
 
     // Ethereum & IPFS
     pub ethereum_contract_dir: Option<PathBuf>,

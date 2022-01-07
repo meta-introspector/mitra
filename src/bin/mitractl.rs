@@ -1,7 +1,8 @@
 use clap::Clap;
 use uuid::Uuid;
-use sodiumoxide::crypto::sign;
 use serde_json;
+use secp256k1::rand::rngs::OsRng;
+use secp256k1::Secp256k1;
 
 use mitra::config;
 use mitra::database::{create_pool, get_database_client};
@@ -26,29 +27,29 @@ struct Opts {
 #[derive(Clap)]
 enum SubCommand {
     GenerateRsaKey(GenerateRsaKey),
+    GenerateECDSAKeyPair(GenerateECDSAKeyPair),
     GenerateEthereumAddress(GenerateEthereumAddress),
 
     GenerateInviteCode(GenerateInviteCode),
     ListInviteCodes(ListInviteCodes),
     DeleteProfile(DeleteProfile),
     DeletePost(DeletePost),
-
-    GenerateNearKeyPair(GenerateNearKeyPair),
 }
 
 /// Generate KeyPair to authenticate on near DAO
 #[derive(Clap)]
-struct GenerateNearKeyPair;
+struct GenerateECDSAKeyPair;
 
-impl GenerateNearKeyPair {
+impl GenerateECDSAKeyPair {
     fn execute(&self) -> () {
-        let (pk, sk) = sign::gen_keypair();
-        println!("Private key to add to mitra config:");
-        let sk_str = serde_json::to_string(&sk).unwrap();
-        println!("{}", sk_str);
-        println!("Public key to add to DAO smartcontract:");
-        let pk_str = serde_json::to_string(&pk).unwrap();
-        println!("{}", pk_str);
+        let secp = Secp256k1::new();
+        let mut rng = OsRng::new().expect("OsRng");
+        let (secret_key, public_key) = secp.generate_keypair(&mut rng);
+
+        println!("Private key:");
+        println!("{}", secret_key);
+        println!("Public key");
+        println!("{}", public_key);
     }
 }
 
@@ -96,7 +97,7 @@ async fn main() {
 
     match opts.subcmd {
         SubCommand::GenerateRsaKey(cmd) => cmd.execute(),
-        SubCommand::GenerateNearKeyPair(cmd) => cmd.execute(),
+        SubCommand::GenerateECDSAKeyPair(cmd) => cmd.execute(),
         SubCommand::GenerateEthereumAddress(_) => {
             let (private_key, address) = generate_ethereum_address();
             println!(

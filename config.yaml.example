@@ -25,6 +25,8 @@ ethereum_contract:
   chain_id: 31337
   signing_key: null
 
+blockchain_signing_key: null
+
 ipfs_api_url: 'http://127.0.0.1:5001'
 # IPFS gateway for clients
 ipfs_gateway_url: 'https://ipfs.io'

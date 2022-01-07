@@ -192,10 +192,9 @@ mitractl generate-ethereum-address
 
 [AGPL-3.0](./LICENSE)
 
-## Near Procotol interface
 
-Generate instance key:
+Generate ECDSA keypair:
 
 ```
-cargo run --bin mitractl generate-near-key-pair
+cargo run --bin mitractl generate-ecdsa-key-pair
 ```
