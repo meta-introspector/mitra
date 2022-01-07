@@ -91,7 +91,7 @@ pub struct Config {
     pub log_level: LogLevel,
 
     // Instance info
-    pub instance_uri: String,
+    instance_uri: String,
     pub instance_title: String,
     pub instance_short_description: String,
     pub instance_description: String,

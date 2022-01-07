@@ -1,6 +1,5 @@
 use clap::Clap;
 use uuid::Uuid;
-use serde_json;
 use secp256k1::rand::rngs::OsRng;
 use secp256k1::Secp256k1;
 
