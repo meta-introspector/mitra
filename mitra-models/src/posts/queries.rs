@@ -1358,6 +1358,7 @@ mod tests {
         follow,
         hide_reposts,
         subscribe,
+        mute_posts,
     };
     use crate::users::{
         queries::create_user,
@@ -1580,6 +1581,20 @@ mod tests {
             ..Default::default()
         };
         let post_13 = create_post(db_client, &user_4.id, post_data_13).await.unwrap();
+        // Post from followed user if muted
+        let user_data_5 = UserCreateData {
+            username: "muted".to_string(),
+            password_hash: Some("test".to_string()),
+            ..Default::default()
+        };
+        let user_5 = create_user(db_client, user_data_5).await.unwrap();
+        follow(db_client, &current_user.id, &user_5.id).await.unwrap();
+        mute_posts(db_client, &current_user.id, &user_5.id).await.unwrap();
+        let post_data_14 = PostCreateData {
+            content: "test post".to_string(),
+            ..Default::default()
+        };
+        let post_14 = create_post(db_client, &user_5.id, post_data_14).await.unwrap();
 
         let timeline = get_home_timeline(db_client, &current_user.id, None, 20).await.unwrap();
         assert_eq!(timeline.len(), 7);
@@ -1596,6 +1611,7 @@ mod tests {
         assert_eq!(timeline.iter().any(|post| post.id == post_11.id), false);
         assert_eq!(timeline.iter().any(|post| post.id == post_12.id), true);
         assert_eq!(timeline.iter().any(|post| post.id == post_13.id), false);
+        assert_eq!(timeline.iter().any(|post| post.id == post_14.id), false);
     }
 
     #[tokio::test]
