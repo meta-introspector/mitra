@@ -587,7 +587,10 @@ pub async fn mute(
             ",
             &[&source_id, &target_id, &RelationshipType::Mute],
         )
-        .await?;
+        .await
+        .map_err(
+            catch_unique_violation("mute"),
+        )?;
     Ok(())
 }
 
@@ -608,7 +611,9 @@ pub async fn unmute(
             &[&source_id, &target_id, &RelationshipType::Mute],
         )
         .await?
-        .ok_or(DatabaseError::NotFound("mute"))?;
+        .ok_or(
+            DatabaseError::NotFound("mute"),
+        )?;
     Ok(())
 }
 
