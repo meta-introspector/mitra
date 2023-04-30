@@ -40,8 +40,8 @@ use mitra_models::{
         show_replies,
         show_reposts,
         unfollow,
-        mute_posts,
-        unmute_posts,
+        mute,
+        unmute,
     },
     subscriptions::queries::get_incoming_subscriptions,
     users::queries::{
@@ -905,7 +905,7 @@ async fn mute_account(
     let current_user = get_current_user(db_client, auth.token()).await?;
     let target = get_profile_by_id(db_client, &account_id).await?;
 
-    mute_posts(db_client, &current_user.id, &target.id).await?;
+    mute(db_client, &current_user.id, &target.id).await?;
 
     let relationship = get_relationship(db_client, &current_user.id, &target.id).await?;
     Ok(HttpResponse::Ok().json(relationship))
@@ -921,7 +921,7 @@ async fn unmute_account(
     let current_user = get_current_user(db_client, auth.token()).await?;
     let target = get_profile_by_id(db_client, &account_id).await?;
 
-    unmute_posts(db_client, &current_user.id, &target.id).await?;
+    unmute(db_client, &current_user.id, &target.id).await?;
 
     let relationship = get_relationship(db_client, &current_user.id, &target.id).await?;
     Ok(HttpResponse::Ok().json(relationship))

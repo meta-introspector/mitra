@@ -29,7 +29,7 @@ use crate::profiles::{
     types::DbActorProfile,
 };
 use crate::relationships::{
-    queries::is_muted,
+    queries::has_relationship,
     types::RelationshipType,
 };
 
@@ -280,14 +280,13 @@ pub async fn create_post(
             repost_of_author.id != db_post.author_id &&
             !notified_users.contains(&repost_of_author.id)
         {
-            if is_muted(&transaction, &repost_of_author.id, &db_post.author_id).await? {
-                log::warn!(
-                    "User {} mentioned by muted author id {} on post id {}, ignoring mention..",
-                    repost_of_author.username,
-                    db_post.author_id,
-                    db_post.id
-                );
-            } else {
+            if !has_relationship(
+                &transaction,
+                &repost_of_author.id,
+                &db_post.author_id,
+                RelationshipType::Mute
+            ).await?
+            {
                 create_repost_notification(
                     &transaction,
                     &db_post.author_id,
@@ -304,24 +303,21 @@ pub async fn create_post(
             profile.id != db_post.author_id &&
             // Don't send mention notification to the author of parent post
             // or to the author of reposted post
-            !notified_users.contains(&profile.id)
-        {
+            !notified_users.contains(&profile.id) &&
             // Don't create mention notification if the author is muted
-            if is_muted(&transaction, &profile.id, &db_post.author_id).await? {
-                log::warn!(
-                    "User {} mentioned by muted author {} in post id {}, ignoring mention..",
-                    profile.username,
-                    db_post.author_id,
-                    db_post.id
-                );
-            } else {
-                create_mention_notification(
-                    &transaction,
-                    &db_post.author_id,
-                    &profile.id,
-                    &db_post.id,
-                ).await?;
-            }
+            !has_relationship(
+                &transaction,
+                &profile.id,
+                &db_post.author_id,
+                RelationshipType::Mute
+            ).await?
+        {
+            create_mention_notification(
+                &transaction,
+                &db_post.author_id,
+                &profile.id,
+                &db_post.id,
+            ).await?;
         };
     };
     // Construct post object
@@ -1358,7 +1354,7 @@ mod tests {
         follow,
         hide_reposts,
         subscribe,
-        mute_posts,
+        mute,
     };
     use crate::users::{
         queries::create_user,
@@ -1589,7 +1585,7 @@ mod tests {
         };
         let user_5 = create_user(db_client, user_data_5).await.unwrap();
         follow(db_client, &current_user.id, &user_5.id).await.unwrap();
-        mute_posts(db_client, &current_user.id, &user_5.id).await.unwrap();
+        mute(db_client, &current_user.id, &user_5.id).await.unwrap();
         let post_data_14 = PostCreateData {
             content: "test post".to_string(),
             ..Default::default()

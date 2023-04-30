@@ -574,7 +574,7 @@ pub async fn show_replies(
     Ok(())
 }
 
-pub async fn mute_posts(
+pub async fn mute(
     db_client: &impl DatabaseClient,
     source_id: &Uuid,
     target_id: &Uuid,
@@ -582,54 +582,34 @@ pub async fn mute_posts(
     db_client
         .execute(
             "
-        INSERT INTO relationship (source_id, target_id, relationship_type)
-        VALUES ($1, $2, $3)
-        ON CONFLICT (source_id, target_id, relationship_type) DO NOTHING
-        ",
+            INSERT INTO relationship (source_id, target_id, relationship_type)
+            VALUES ($1, $2, $3)
+            ",
             &[&source_id, &target_id, &RelationshipType::Mute],
         )
         .await?;
     Ok(())
 }
 
-pub async fn unmute_posts(
+pub async fn unmute(
     db_client: &impl DatabaseClient,
     source_id: &Uuid,
     target_id: &Uuid,
 ) -> Result<(), DatabaseError> {
-    // Does not return NotFound error
     db_client
-        .execute(
+        .query_opt(
             "
-        DELETE FROM relationship
-        WHERE
-            source_id = $1 AND target_id = $2
-            AND relationship_type = $3
-        ",
+            DELETE FROM relationship
+            WHERE
+                source_id = $1 AND target_id = $2
+                AND relationship_type = $3
+            RETURNING relationship_type.id
+            ",
             &[&source_id, &target_id, &RelationshipType::Mute],
         )
-        .await?;
+        .await?
+        .ok_or(DatabaseError::NotFound("mute"))?;
     Ok(())
-}
-
-pub async fn is_muted(
-    db_client: &impl DatabaseClient,
-    source_id: &Uuid,
-    target_id: &Uuid,
-) -> Result<bool, DatabaseError> {
-    let rows = db_client
-        .query(
-            "
-        SELECT 1
-        FROM relationship
-        WHERE
-            source_id = $1 AND target_id = $2
-            AND relationship_type = $3
-        ",
-            &[&source_id, &target_id, &RelationshipType::Mute],
-        )
-        .await?;
-    Ok(rows.len() > 0)
 }
 
 #[cfg(test)]
