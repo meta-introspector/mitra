@@ -689,6 +689,38 @@ async fn unfollow_account(
     Ok(HttpResponse::Ok().json(relationship))
 }
 
+#[post("/{account_id}/mute")]
+async fn mute_account(
+    auth: BearerAuth,
+    db_pool: web::Data<DbPool>,
+    account_id: web::Path<Uuid>,
+) -> Result<HttpResponse, MastodonError> {
+    let db_client = &mut **get_database_client(&db_pool).await?;
+    let current_user = get_current_user(db_client, auth.token()).await?;
+    let target = get_profile_by_id(db_client, &account_id).await?;
+
+    mute(db_client, &current_user.id, &target.id).await?;
+
+    let relationship = get_relationship(db_client, &current_user.id, &target.id).await?;
+    Ok(HttpResponse::Ok().json(relationship))
+}
+
+#[post("/{account_id}/unmute")]
+async fn unmute_account(
+    auth: BearerAuth,
+    db_pool: web::Data<DbPool>,
+    account_id: web::Path<Uuid>,
+) -> Result<HttpResponse, MastodonError> {
+    let db_client = &mut **get_database_client(&db_pool).await?;
+    let current_user = get_current_user(db_client, auth.token()).await?;
+    let target = get_profile_by_id(db_client, &account_id).await?;
+
+    unmute(db_client, &current_user.id, &target.id).await?;
+
+    let relationship = get_relationship(db_client, &current_user.id, &target.id).await?;
+    Ok(HttpResponse::Ok().json(relationship))
+}
+
 #[get("/{account_id}/statuses")]
 async fn get_account_statuses(
     auth: Option<BearerAuth>,
@@ -893,38 +925,6 @@ async fn get_all_account_aliases(
         &profile,
     ).await?;
     Ok(HttpResponse::Ok().json(aliases))
-}
-
-#[post("/{account_id}/mute")]
-async fn mute_account(
-    auth: BearerAuth,
-    db_pool: web::Data<DbPool>,
-    account_id: web::Path<Uuid>,
-) -> Result<HttpResponse, MastodonError> {
-    let db_client = &mut **get_database_client(&db_pool).await?;
-    let current_user = get_current_user(db_client, auth.token()).await?;
-    let target = get_profile_by_id(db_client, &account_id).await?;
-
-    mute(db_client, &current_user.id, &target.id).await?;
-
-    let relationship = get_relationship(db_client, &current_user.id, &target.id).await?;
-    Ok(HttpResponse::Ok().json(relationship))
-}
-
-#[post("/{account_id}/unmute")]
-async fn unmute_account(
-    auth: BearerAuth,
-    db_pool: web::Data<DbPool>,
-    account_id: web::Path<Uuid>,
-) -> Result<HttpResponse, MastodonError> {
-    let db_client = &mut **get_database_client(&db_pool).await?;
-    let current_user = get_current_user(db_client, auth.token()).await?;
-    let target = get_profile_by_id(db_client, &account_id).await?;
-
-    unmute(db_client, &current_user.id, &target.id).await?;
-
-    let relationship = get_relationship(db_client, &current_user.id, &target.id).await?;
-    Ok(HttpResponse::Ok().json(relationship))
 }
 
 pub fn account_api_scope() -> Scope {
