@@ -606,7 +606,7 @@ pub async fn unmute(
             WHERE
                 source_id = $1 AND target_id = $2
                 AND relationship_type = $3
-            RETURNING relationship_type.id
+            RETURNING relationship.id
             ",
             &[&source_id, &target_id, &RelationshipType::Mute],
         )
@@ -724,5 +724,43 @@ mod tests {
         let follow_request = get_follow_request_by_id(db_client, &follow_request.id)
             .await.unwrap();
         assert_eq!(follow_request.request_status, FollowRequestStatus::Accepted);
+    }
+
+    #[tokio::test]
+    #[serial]
+    async fn test_mute_and_unmute_account() {
+        let db_client = &mut create_test_database().await;
+        let source_data = UserCreateData {
+            username: "test".to_string(),
+            password_hash: Some("test".to_string()),
+            ..Default::default()
+        };
+        let source = create_user(db_client, source_data).await.unwrap();
+        let target_data = UserCreateData {
+            username: "muted".to_string(),
+            password_hash: Some("test".to_string()),
+            ..Default::default()
+        };
+        let target = create_user(db_client, target_data).await.unwrap();
+        // Mute
+        mute(db_client, &source.id, &target.id).await.unwrap();
+        assert!(
+            has_relationship(
+                db_client,
+                &source.id,
+                &target.id,
+                RelationshipType::Mute
+            ).await.unwrap()
+        );
+        // Unmute
+        unmute(db_client, &source.id, &target.id).await.unwrap();
+        assert!(
+            !has_relationship(
+                db_client,
+                &source.id,
+                &target.id,
+                RelationshipType::Mute
+            ).await.unwrap()
+        );
     }
 }
