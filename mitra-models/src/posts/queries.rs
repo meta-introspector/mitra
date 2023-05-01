@@ -482,6 +482,21 @@ fn build_visibility_filter() -> String {
     )
 }
 
+fn build_mute_filter() -> String {
+    format!(
+        "(
+            NOT EXISTS (
+                SELECT 1 FROM relationship
+                WHERE
+                    source_id = $current_user_id
+                    AND target_id = post.author_id
+                    AND relationship_type = {relationship_mute}
+            )
+        )",
+        relationship_mute=i16::from(&RelationshipType::Mute),
+    )
+}
+
 pub async fn get_home_timeline(
     db_client: &impl DatabaseClient,
     current_user_id: &Uuid,
@@ -558,13 +573,7 @@ pub async fn get_home_timeline(
                 )
             )
             -- author is not muted
-            AND NOT EXISTS (
-                SELECT 1 FROM relationship
-                WHERE
-                    source_id = $current_user_id
-                    AND target_id = post.author_id
-                    AND relationship_type = {relationship_mute}
-            )
+            AND {mute_filter}
             AND {visibility_filter}
             AND ($max_post_id::uuid IS NULL OR post.id < $max_post_id)
         ORDER BY post.id DESC
@@ -579,7 +588,7 @@ pub async fn get_home_timeline(
         relationship_subscription=i16::from(&RelationshipType::Subscription),
         relationship_hide_reposts=i16::from(&RelationshipType::HideReposts),
         relationship_hide_replies=i16::from(&RelationshipType::HideReplies),
-        relationship_mute=i16::from(&RelationshipType::Mute),
+        mute_filter=build_mute_filter(),
         visibility_filter=build_visibility_filter(),
     );
     let limit: i64 = limit.into();
@@ -617,6 +626,7 @@ pub async fn get_local_timeline(
             actor_profile.actor_json IS NULL
             AND post.visibility = {visibility_public}
             AND ($max_post_id::uuid IS NULL OR post.id < $max_post_id)
+            AND {mute_filter}
         ORDER BY post.id DESC
         LIMIT $limit
         ",
@@ -626,6 +636,7 @@ pub async fn get_local_timeline(
         related_links=RELATED_LINKS,
         related_emojis=RELATED_EMOJIS,
         visibility_public=i16::from(&Visibility::Public),
+        mute_filter=build_mute_filter(),
     );
     let limit: i64 = limit.into();
     let query = query!(
@@ -771,6 +782,7 @@ pub async fn get_posts_by_tag(
             )
             AND {visibility_filter}
             AND ($max_post_id::uuid IS NULL OR post.id < $max_post_id)
+            AND {mute_filter}
         ORDER BY post.id DESC
         LIMIT $limit
         ",
@@ -780,6 +792,7 @@ pub async fn get_posts_by_tag(
         related_links=RELATED_LINKS,
         related_emojis=RELATED_EMOJIS,
         visibility_filter=build_visibility_filter(),
+        mute_filter=build_mute_filter(),
     );
     let limit: i64 = limit.into();
     let query = query!(
@@ -867,7 +880,9 @@ pub async fn get_thread(
         FROM post
         JOIN thread ON post.id = thread.id
         JOIN actor_profile ON post.author_id = actor_profile.id
-        WHERE {visibility_filter}
+        WHERE
+            {visibility_filter}
+            AND {mute_filter}
         ORDER BY thread.path
         ",
         related_attachments=RELATED_ATTACHMENTS,
@@ -876,6 +891,7 @@ pub async fn get_thread(
         related_links=RELATED_LINKS,
         related_emojis=RELATED_EMOJIS,
         visibility_filter=build_visibility_filter(),
+        mute_filter=build_mute_filter(),
     );
     let query = query!(
         &statement,
