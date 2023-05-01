@@ -260,7 +260,14 @@ pub async fn create_post(
         update_reply_count(&transaction, in_reply_to_id, 1).await?;
         let in_reply_to_author = get_post_author(&transaction, in_reply_to_id).await?;
         if in_reply_to_author.is_local() &&
-            in_reply_to_author.id != db_post.author_id
+            in_reply_to_author.id != db_post.author_id &&
+            // Only notify if author is not muted
+            !has_relationship(
+                &transaction,
+                &in_reply_to_author.id,
+                &db_post.author_id,
+                RelationshipType::Mute,
+            ).await?
         {
             create_reply_notification(
                 &transaction,
