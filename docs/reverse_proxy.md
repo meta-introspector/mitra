@@ -32,9 +32,6 @@ yourdomain.tld {
     # Enable response body compression
 	encode zstd gzip
 
-    # Prevent Media Type Sniffing
-	header X-Content-Type-Options "nosniff"
-
     # Set extra header information when using Tor. This requires a V3 onion address to be available (optional)
 	header {
 		Onion-Location sd84tkgetmbqayrl3kmgxe7fltn6tzkhw5wumwnadztlm5s44j2dkyd.onion{uri}
