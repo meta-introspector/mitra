@@ -2,7 +2,7 @@
 
 ## Caddy
 
-[Caddy](https://caddyserver.com/) is a simple to use reverse proxy system that works well.  For a full example, please see [contrib/Caddyfile](../contrib/Caddyfile)
+[Caddy](https://caddyserver.com/) is a simple to use reverse proxy system that works well.
 
 Here is a reasonable starting configuration which should score an A+ on [Qualys SSL Labs](https://www.ssllabs.com/ssltest/)
 
