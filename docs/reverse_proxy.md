@@ -4,7 +4,7 @@
 
 [Caddy](https://caddyserver.com/) is a simple to use reverse proxy system that works well.
 
-Here is a reasonable starting configuration which should score an A+ on [Qualys SSL Labs](https://www.ssllabs.com/ssltest/)
+Here is a reasonable starting [Caddyfile](https://caddyserver.com/docs/caddyfile)  which should score an A+ on [Qualys SSL Labs](https://www.ssllabs.com/ssltest/)
 
 #### /etc/caddy/Caddyfile: 
 
