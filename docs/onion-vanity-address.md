@@ -15,8 +15,8 @@ To run the command via Docker: `docker run --rm -it -v $PWD:/keys ghcr.io/cathug
 This will output a directory which contains a few files:
 
 ```
-❯ ls mitra3gfhdw3uimj3okcrd2jo7uei73mwizspk3pjepcwkhcpvesomqd.onion
- hostname   hs_ed25519_public_key   hs_ed25519_secret_key
+ls mitra3gfhdw3uimj3okcrd2jo7uei73mwizspk3pjepcwkhcpvesomqd.onion
+hostname   hs_ed25519_public_key   hs_ed25519_secret_key
 ```
 
 These three files will need to be moved to the respective target HiddenServiceDir declared in our previously mentioned `/etc/torrc`
