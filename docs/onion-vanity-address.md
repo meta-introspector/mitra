@@ -19,9 +19,11 @@ ls mitra3gfhdw3uimj3okcrd2jo7uei73mwizspk3pjepcwkhcpvesomqd.onion
 hostname   hs_ed25519_public_key   hs_ed25519_secret_key
 ```
 
-These three files will need to be moved to the respective target HiddenServiceDir declared in our previously mentioned `/etc/torrc`
+These three files will need to be moved to the respective target HiddenServiceDir declared in our previously mentioned `/etc/tor/torrc`
 
 ```
 HiddenServiceDir /var/lib/tor/mitra/
 HiddenServicePort 80 127.0.0.1:8383
 ```
+
+If you've already configured `/etc/tor/torrc` and have a generated v3 onion address in that directory, you'll want to delete the directory contents of `/var/lib/tor/mitra` and replace it with the set you generated.  Be sure to restart the Tor service and add the new address as per our guide at [docs/onion](./onion.md)
