@@ -1,4 +1,4 @@
-# Mitra 3.0 Reverse proxy guide
+# Reverse proxy guide
 
 ## Caddy
 
