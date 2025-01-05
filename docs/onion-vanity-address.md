@@ -2,7 +2,7 @@
 
 ## Generating a Tor V3 vanity onion address
 
-Please refer to [docs/onion](../onion.md) to get started with Tor and Mitra
+Please refer to [docs/onion](./onion.md) to get started with Tor and Mitra
 
 By default when the Tor service starts, it will generate a random address in our declared location which will result in `msywkvrbkaslqfnloxssiuu57x7vraisxis262tyrrouxvw3lhhmvryd.onion` or something similar. You may want to use a custom onion address to `brand` or keep within the theme of your instance.
 
