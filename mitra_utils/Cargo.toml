@@ -8,36 +8,36 @@ rust-version.workspace = true
 
 [dependencies]
 # Used for HTML sanitization
-ammonia = "3.2.0"
-html5ever = "0.26.0"
+ammonia = { workspace = true }
+html5ever = { workspace = true }
 # Used to generate identicons
-eth-blockies = "1.1.0"
+eth-blockies = { workspace = true }
 # Used for working with dates
-chrono = { version = "0.4.31", default-features = false, features = ["std", "clock"] }
+chrono = { workspace = true, features = ["std", "clock"] }
 # Used for parsing markdown
-comrak = { git = "https://github.com/kivikakk/comrak", rev = "0f0f659a7ceb0692d83a07ca10de53687c265873", default-features = false }
+comrak = { workspace = true }
 # Used for extracting text from HTML
-html2text = "=0.12.4"
+html2text = { workspace = true }
 # Used to gather disk info
-lfs-core = "=0.11.1"
+lfs-core = { workspace = true }
 # Used to determine file extension
-mime_guess = "2.0.5"
+mime_guess = { workspace = true }
 # Used to generate random numbers
-rand = "0.8.4"
+rand = { workspace = true }
 # Used for working with regular expressions
-regex = "1.10.6"
+regex = { workspace = true }
 # Used for hashing passwords
-rust-argon2 = "2.1.0"
+rust-argon2 = { workspace = true }
 # Used for creating error types
-thiserror = "1.0.37"
+thiserror = { workspace = true }
 # Used to generate lexicographically sortable IDs
-ulid = { version = "1.0.0", features = ["uuid"] }
+ulid = { workspace = true, features = ["uuid"] }
 # Used to work with Unicode
-unicode-segmentation = "1.10.1"
+unicode-segmentation = { workspace = true }
 # Used to work with UUIDs
-uuid = "1.1.2"
+uuid = { workspace = true }
 
-apx_core = { path = "../apx_core" }
+apx_core = { workspace = true }
 
 [lints]
 workspace = true
