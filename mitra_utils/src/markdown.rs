@@ -448,11 +448,11 @@ mod tests {
 
     #[test]
     fn test_markdown_lite_to_html_lt_gt_in_codeblocks() {
-        let text = "```\n<\n > test\n```";
+        let text = "```\n<\n> test\n```";
         let html = markdown_lite_to_html(text).unwrap();
         assert_eq!(
             html,
-            "<pre><code>&lt;\n &gt; test\n</code></pre>",
+            "<pre><code>&lt;\n&gt; test\n</code></pre>",
         );
     }
 
