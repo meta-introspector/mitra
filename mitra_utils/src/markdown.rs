@@ -454,6 +454,16 @@ mod tests {
     }
 
     #[test]
+    fn test_markdown_lite_to_html_lt_gt_in_codeblocks() {
+        let text = "```\n<\n > test\n```";
+        let html = markdown_lite_to_html(text).unwrap();
+        assert_eq!(
+            html,
+            "<pre><code>&lt;\n &gt; test\n</code></pre>",
+        );
+    }
+
+    #[test]
     fn test_markdown_basic_to_html() {
         let text = "test **bold** test *italic* test ~~strike~~ with `code`, <span>html</span> and https://example.com and admin@email.example\nnew line\n\nanother line";
         let html = markdown_basic_to_html(text).unwrap();
