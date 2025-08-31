@@ -32,7 +32,8 @@ use mitra_models::{
     },
     profiles::queries::get_profile_by_acct,
 };
-use mitra_utils::html::extract_title;
+
+use mitra_utils::html:: {escape_html, extract_title};
 
 use crate::{
     errors::HttpError,
@@ -133,9 +134,9 @@ async fn profile_page_opengraph_view(
             let metadata_block = format!(
                 include_str!("metadata_block.html"),
                 page_type=OG_TYPE_PROFILE,
-                instance_title=config.instance_title,
-                title_short=title,
-                title=title,
+                instance_title= escape_html(&config.instance_title),
+                title_short=escape_html(&title),
+                title=escape_html(&title),
                 image_url=get_opengraph_image_url(&config.instance_url()),
             );
             index_html.replace(
@@ -202,9 +203,9 @@ async fn post_page_opengraph_view(
             let metadata_block = format!(
                 include_str!("metadata_block.html"),
                 page_type=OG_TYPE_ARTICLE,
-                instance_title=config.instance_title,
-                title_short=title_short,
-                title=title,
+                instance_title=escape_html(&(config.instance_title)),
+                title_short=escape_html(&title_short),
+                title=escape_html(&title),
                 image_url=get_opengraph_image_url(&config.instance_url()),
             );
             index_html.replace(
