@@ -9,11 +9,20 @@ use super::ConfigError;
 // Not included
 // https://developer.mozilla.org/en-US/docs/Web/Media/Formats/Image_types
 // - image/tiff only supported by Safari
-const SUPPORTED_MEDIA_TYPES: [&str; 15] = [
+const SUPPORTED_MEDIA_TYPES: [&str; 25] = [
     "audio/flac",
     "audio/mpeg",
     "audio/ogg",
     "audio/x-wav",
+    "audio/wav",
+    "audio/vnd.wave",
+    "audio/wave",
+    "audio/mp4",
+    "audio/aac",
+    "audio/x-aac",
+    "audio/m4a",
+    "audio/x-m4a",
+    "audio/webm",
     "image/apng",
     "image/avif",
     "image/gif",
@@ -25,6 +34,7 @@ const SUPPORTED_MEDIA_TYPES: [&str; 15] = [
     "video/quicktime",
     "video/webm",
     "video/x-m4v",
+    "application/ogg",
 ];
 
 const FILE_SIZE_RE: &str = r"^(?i)(?P<size>\d+)(?P<unit>[kmg]?)b?$";
